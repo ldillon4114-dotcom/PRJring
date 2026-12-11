@@ -338,7 +338,7 @@ async function forge(){
  await dissolve();setConstruct(spec);sMaterialize();
  var t=targetPos();burstAt(t.x,t.y,70);
  setTimeout(function(){pouring=false},260);
- $('ring').classList.remove('charged');status('construct ready — tap it');busy=false;forgeBtn.disabled=true;
+ $('ring').classList.remove('charged');status('construct ready — tap it');busy=false;forgeBtn.disabled=false;
  if(spec.category==='light')setTimeout(function(){toggleGlow(true)},600)}
 forgeBtn.addEventListener('click',forge);
 qEl.addEventListener('keydown',function(e){if(e.key==='Enter')forge()});

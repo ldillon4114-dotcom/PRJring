@@ -240,7 +240,7 @@ var LEX=[
 [/(hammer|sledge|mallet|warhammer)/,'melee','hammer'],
 [/(spear|lance|halberd|pike|trident|javelin)/,'melee','spear'],
 [/(staff|wand|scepter|sceptre|rod|cane)/,'melee','staff'],
-[/(whip|lash)/,'melee','whip'],
+[/(whip|\\blash\\b)/,'melee','whip'],
 [/(bat|club|stick)/,'melee','bat'],
 [/(shield|aegis|buckler)/,'shield','shield'],
 [/(flash ?light|torch|lamp|spotlight|light)/,'light','flashlight'],
@@ -307,7 +307,7 @@ var busy=false,cur=null,flashOn=false;
 function status(s){$('status').textContent=s||''}
 function setConstruct(spec){var c=$('construct');c.classList.remove('in','out');var html='<svg viewBox="0 0 200 200">'+SHAPES[spec.shape]+'</svg>';$('cInner').innerHTML=html;$('cName').textContent=spec.name||'';$('cDesc').textContent=spec.description||'';void c.offsetWidth;c.classList.add('in');cur=spec}
 async function dissolve(){if(!cur)return Promise.resolve();var c=$('construct');c.classList.remove('in');c.classList.add('out');cur=null;await new Promise(function(r){setTimeout(r,320)});c.classList.remove('out')}
-function toggleGlow(on){flashOn=on;$('glow').classList.toggle('on',on);sClick();if(on)sFlashHum();status(on?'flashlight on':'construct ready — tap it')}
+function toggleGlow(on){flashOn=on;$('glow').classList.toggle('on',on);var b=document.querySelector('#construct .beam');if(b)b.style.opacity=on?'.5':'0';sClick();if(on)sFlashHum();status(on?'flashlight on':'construct ready — tap it')}
 $('glow').addEventListener('click',function(){toggleGlow(false)});
 function act(){if(!cur)return;var c=$('construct').querySelector('svg');if(!c)return;var cat=cur.category,v=cur.variant;
  var anim=function(cl){c.classList.remove('recoil','swing','thud','zapit');void c.getBBox&&c.getBoundingClientRect();void c.offsetWidth;void c.getBoundingClientRect();c.classList.add(cl)};

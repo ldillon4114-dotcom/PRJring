@@ -82,12 +82,27 @@ svg.zapit{animation:zapit .5s ease-out}
 @keyframes wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-32deg)}55%{transform:rotate(20deg)}80%{transform:rotate(-14deg)}}
 .orbit{transform-box:view-box;animation:spin 9s linear infinite;transform-origin:100px 100px}
 @keyframes spin{to{transform:rotate(360deg)}}
+#recharge{background:linear-gradient(180deg,rgba(232,199,106,.2),rgba(232,199,106,.06));border:1px solid rgba(232,199,106,.55);color:#f6e3ae;border-radius:14px;padding:0 12px;font-family:Cinzel,serif;font-weight:700;letter-spacing:.08em;cursor:pointer;font-size:11px}
+#recharge:disabled{opacity:.35;cursor:default}
+#recharge.need{animation:needp .9s ease 2}
+@keyframes needp{0%,100%{box-shadow:none}50%{box-shadow:0 0 20px rgba(232,199,106,.95);border-color:#f7e08a}}
+#chargeWrap{position:fixed;top:calc(26px + env(safe-area-inset-top));left:0;right:0;display:flex;align-items:center;justify-content:center;gap:8px;z-index:3;pointer-events:none}
+#chargeBar{width:120px;height:5px;border:1px solid rgba(232,199,106,.5);border-radius:3px;overflow:hidden;background:rgba(0,0,0,.5)}
+#chargeFill{height:100%;width:100%;background:linear-gradient(90deg,#0bd96a,#7dffb0);box-shadow:0 0 8px rgba(61,252,132,.8);transition:width .25s}
+#chargePct{font-size:10px;letter-spacing:.12em;color:#e8c76a;min-width:38px}
+#ring.low .core{opacity:.5;filter:saturate(.5) brightness(.55)}
+#ring .crk{transition:opacity .5s}
+#ring.charged .crk{opacity:.95}
+#forge{background:linear-gradient(180deg,rgba(232,199,106,.16),rgba(232,199,106,.05));border:1px solid rgba(232,199,106,.5);color:#f6e3ae}
+#enter{border-color:rgba(232,199,106,.6);color:#f6e3ae}
+#gearBtn{border-color:rgba(232,199,106,.35);color:#cbb173}
 </style>
 </head>
 <body>
 <div id="vign"></div>
 <canvas id="fx"></canvas>
 <div id="hint">the ring builds what you picture &mdash; be specific</div>
+<div id="chargeWrap"><div id="chargeBar"><div id="chargeFill"></div></div><div id="chargePct">100%</div></div>
 <div id="constructWrap">
  <div id="construct"><div id="cInner"></div></div>
  <div id="cMeta"><div id="cName"></div><div id="cDesc"></div></div>
@@ -95,27 +110,42 @@ svg.zapit{animation:zapit .5s ease-out}
 </div>
 <svg id="ring" viewBox="0 0 300 300" aria-hidden="true">
  <defs>
-  <radialGradient id="gc" cx="50%" cy="42%" r="62%">
-   <stop offset="0%" stop-color="#eaffef"/><stop offset="35%" stop-color="#7dffb0"/><stop offset="75%" stop-color="#12b45a"/><stop offset="100%" stop-color="#063c22"/>
-  </radialGradient>
-  <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1">
-   <stop offset="0" stop-color="#4a545c"/><stop offset=".5" stop-color="#181e24"/><stop offset="1" stop-color="#2e3740"/>
+  <linearGradient id="auGold" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#f7e08a"/><stop offset=".45" stop-color="#d9ac4e"/><stop offset="1" stop-color="#8f6a22"/>
   </linearGradient>
+  <linearGradient id="auBand" x1="0" y1="0" x2="1" y2="1">
+   <stop offset="0" stop-color="#2a251e"/><stop offset=".5" stop-color="#0a0908"/><stop offset="1" stop-color="#1c1814"/>
+  </linearGradient>
+  <filter id="auCrk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="turbulence" baseFrequency=".35" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .02  0 0 0 0 .85  0 0 0 0 .3  0 0 0 1.8 -.6"/><feComposite operator="in" in2="SourceGraphic"/></filter>
+  <filter id="auSoft"><feGaussianBlur stdDeviation="4"/></filter>
  </defs>
- <circle cx="150" cy="170" r="112" fill="none" stroke="url(#gm)" stroke-width="34"/>
- <circle cx="150" cy="170" r="130" fill="none" stroke="#566069" stroke-width="2" opacity=".8"/>
- <circle cx="150" cy="170" r="94" fill="none" stroke="#0b0f13" stroke-width="3" opacity=".9"/>
- <circle cx="150" cy="170" r="95" fill="none" stroke="#5c6870" stroke-width="1" opacity=".5"/>
- <g>
-  <path d="M150,26 L192,50 L192,92 L150,116 L108,92 L108,50 Z" fill="#0a1d13" stroke="#79857f" stroke-width="2"/>
-  <path d="M150,34 L184,54 L184,88 L150,108 L116,88 L116,54 Z" fill="#04120b" stroke="#2e4a3a" stroke-width="2"/>
-  <ellipse class="core" cx="150" cy="71" rx="24" ry="28" fill="url(#gc)"/>
-  <ellipse cx="150" cy="71" rx="24" ry="28" fill="none" stroke="#a8ffcc" stroke-width="1.5" opacity=".9"/>
+ <circle cx="150" cy="178" r="100" fill="none" stroke="url(#auBand)" stroke-width="50"/>
+ <circle cx="150" cy="178" r="124" fill="none" stroke="#403a30" stroke-width="1.5" opacity=".7"/>
+ <circle cx="150" cy="178" r="76" fill="none" stroke="#000" stroke-width="2" opacity=".9"/>
+ <g fill="#453f35" opacity=".9">
+  <circle cx="54" cy="148" r="2.4"/><circle cx="60" cy="166" r="2.4"/><circle cx="246" cy="148" r="2.4"/><circle cx="240" cy="166" r="2.4"/>
+ </g>
+ <g transform="translate(150,74)">
+  <rect x="-98" y="-58" width="196" height="116" rx="14" fill="url(#auGold)" stroke="#6d4f18" stroke-width="2"/>
+  <rect x="-89" y="-49" width="178" height="98" rx="9" fill="#07090a" stroke="#4d3c15" stroke-width="1.5"/>
+  <rect class="crk" x="-89" y="-49" width="178" height="98" rx="9" fill="#fff" filter="url(#auCrk)" opacity=".55"/>
+  <rect x="-66" y="-38" width="132" height="16" rx="3" fill="url(#auGold)" stroke="#6d4f18" stroke-width="1.2"/>
+  <rect x="-66" y="22" width="132" height="16" rx="3" fill="url(#auGold)" stroke="#6d4f18" stroke-width="1.2"/>
+  <circle cx="0" cy="0" r="27" fill="#07090a" stroke="url(#auGold)" stroke-width="9"/>
+  <g class="core">
+   <circle r="24" fill="rgba(61,252,132,.1)" filter="url(#auSoft)"/>
+   <circle r="22" fill="none" stroke="#2fd274" stroke-width="1.6" opacity=".45"/>
+   <circle r="17" fill="none" stroke="#3dfc84" stroke-width="1.8" opacity=".6"/>
+   <circle r="12" fill="none" stroke="#3dfc84" stroke-width="2" opacity=".75"/>
+   <circle r="7" fill="none" stroke="#5cffa0" stroke-width="2.2" opacity=".9"/>
+   <circle r="3" fill="#d9ffe6"/>
+  </g>
  </g>
 </svg>
 <div id="status"></div>
 <div id="bar">
  <input id="q" placeholder="what will the ring create?" autocomplete="off" enterkeyhint="go"/>
+ <button id="recharge">RECHARGE</button>
  <button id="forge">FORGE</button>
 </div>
 <div id="muzzle"></div>
@@ -131,11 +161,24 @@ svg.zapit{animation:zapit .5s ease-out}
 </div></div>
 <div id="title">
  <svg id="tRing" viewBox="0 0 300 300" aria-hidden="true">
-  <circle cx="150" cy="170" r="112" fill="none" stroke="#22282e" stroke-width="34"/>
-  <circle cx="150" cy="170" r="130" fill="none" stroke="#3a424a" stroke-width="2" opacity=".8"/>
-  <path d="M150,26 L192,50 L192,92 L150,116 L108,92 L108,50 Z" fill="#0a1d13" stroke="#4c5a52" stroke-width="2"/>
-  <ellipse cx="150" cy="71" rx="24" ry="28" fill="url(#gc)"/>
- </svg>
+ <circle cx="150" cy="178" r="100" fill="none" stroke="#17140f" stroke-width="50"/>
+ <circle cx="150" cy="178" r="124" fill="none" stroke="#3a332a" stroke-width="1.5" opacity=".6"/>
+ <g transform="translate(150,74)">
+  <rect x="-98" y="-58" width="196" height="116" rx="14" fill="url(#auGold)" stroke="#6d4f18" stroke-width="2"/>
+  <rect x="-89" y="-49" width="178" height="98" rx="9" fill="#07090a" stroke="#4d3c15" stroke-width="1.5"/>
+  <rect x="-89" y="-49" width="178" height="98" rx="9" fill="#fff" filter="url(#auCrk)" opacity=".4"/>
+  <rect x="-66" y="-38" width="132" height="16" rx="3" fill="url(#auGold)" stroke="#6d4f18" stroke-width="1.2"/>
+  <rect x="-66" y="22" width="132" height="16" rx="3" fill="url(#auGold)" stroke="#6d4f18" stroke-width="1.2"/>
+  <circle cx="0" cy="0" r="27" fill="#07090a" stroke="url(#auGold)" stroke-width="9"/>
+  <g class="core">
+   <circle r="22" fill="none" stroke="#2fd274" stroke-width="1.6" opacity=".4"/>
+   <circle r="17" fill="none" stroke="#3dfc84" stroke-width="1.8" opacity=".55"/>
+   <circle r="12" fill="none" stroke="#3dfc84" stroke-width="2" opacity=".7"/>
+   <circle r="7" fill="none" stroke="#5cffa0" stroke-width="2.2" opacity=".85"/>
+   <circle r="3" fill="#d9ffe6"/>
+  </g>
+ </g>
+</svg>
  <h1>THE RING</h1>
  <p class="oath">in brightest day, in blackest night</p>
  <p class="oath2">what you imagine, it will build</p>
@@ -295,6 +338,7 @@ var emberT=0;
 function loop(ts){ctx.clearRect(0,0,innerWidth,innerHeight);ctx.globalCompositeOperation='lighter';
  var i,p,t=targetPos();
  if(pouring){var f=facePos();for(i=0;i<7;i++)spawn(f.x,f.y,t.x,t.y,{sp:4.5,dl:.03,s:2.4})}
+ if(pulling&&!pouring){var f2=facePos();for(i=0;i<5;i++)spawn(t.x+(Math.random()-.5)*160,t.y+(Math.random()-.5)*80,f2.x,f2.y,{sp:2.6,dl:.02,s:2})}
  if(ts-emberT>240){emberT=ts;spawn(Math.random()*innerWidth,innerHeight+10,Math.random()*innerWidth,innerHeight*.2,{sp:.5,dl:.004,s:1.2})}
  for(i=parts.length-1;i>=0;i--){p=parts[i];p.vy-=.06;p.vx+=p.curl;p.x+=p.vx;p.y+=p.vy;p.l-=p.dl;
   if(p.l<=0){parts.splice(i,1);continue}
@@ -307,35 +351,35 @@ var busy=false,cur=null,flashOn=false;
 function status(s){$('status').textContent=s||''}
 function setConstruct(spec){var c=$('construct');c.classList.remove('in','out');var html='<svg viewBox="0 0 200 200">'+SHAPES[spec.shape]+'</svg>';$('cInner').innerHTML=html;$('cName').textContent=spec.name||'';$('cDesc').textContent=spec.description||'';void c.offsetWidth;c.classList.add('in');cur=spec}
 async function dissolve(){if(!cur)return Promise.resolve();var c=$('construct');c.classList.remove('in');c.classList.add('out');cur=null;await new Promise(function(r){setTimeout(r,320)});c.classList.remove('out')}
-function toggleGlow(on){flashOn=on;$('glow').classList.toggle('on',on);var b=document.querySelector('#construct .beam');if(b)b.style.opacity=on?'.5':'0';sClick();if(on)sFlashHum();status(on?'flashlight on':'construct ready — tap it')}
+function toggleGlow(on){flashOn=on;$('glow').classList.toggle('on',on);var b=document.querySelector('#construct .beam');if(b)b.style.opacity=on?'.5':'0';if(on)play('flashlight',function(){sClick();sFlashHum()});else sClick();if(drainT){clearInterval(drainT);drainT=null}if(on){drainT=setInterval(function(){setCharge(charge-1);if(charge<=0){if(drainT){clearInterval(drainT);drainT=null}toggleGlow(false)}},2500)}status(on?'flashlight on':'construct ready — tap it')}
 $('glow').addEventListener('click',function(){toggleGlow(false)});
-function act(){if(!cur)return;var c=$('construct').querySelector('svg');if(!c)return;var cat=cur.category,v=cur.variant;
+function act(){if(!cur||charging)return;var c=$('construct').querySelector('svg');if(!c)return;var cat=cur.category,v=cur.variant;if(cat!=='light'){if(!canSpend(4))return;spend(4)}
  var anim=function(cl){c.classList.remove('recoil','swing','thud','zapit');void c.getBBox&&c.getBoundingClientRect();void c.offsetWidth;void c.getBoundingClientRect();c.classList.add(cl)};
- if(cat==='gun'){sGun(v);var r=$('construct').getBoundingClientRect();var m=$('muzzle');m.style.left=(r.left+20)+'px';m.style.top=(r.top+r.height*.42)+'px';m.classList.remove('go');void m.offsetWidth;m.classList.add('go');anim('recoil');if(v==='shotgun'||v==='sniper'||v==='bazooka')shake();return}
+ if(cat==='gun'){play(v,function(){sGun(v)});var r=$('construct').getBoundingClientRect();var m=$('muzzle');m.style.left=(r.left+20)+'px';m.style.top=(r.top+r.height*.42)+'px';m.classList.remove('go');void m.offsetWidth;m.classList.add('go');anim('recoil');if(v==='shotgun'||v==='sniper'||v==='bazooka')shake();return}
  if(cat==='melee'){
-  if(v==='sword'||v==='katana'||v==='knife'){sShing();anim('swing');return}
-  if(v==='whip'){sSwoosh(.16,900,5000,.5);setTimeout(function(){nburst(ac().currentTime,.06,4500,.7,2000);shake()},140);anim('swing');return}
-  if(v==='axe'||v==='hammer'||v==='bat'){sSwoosh(.3,500,2600,.35);setTimeout(function(){sThud();if(v!=='bat')sClank();anim('thud')},260);anim('swing');return}
-  sSwoosh(.35,600,3000,.3);anim('swing');return}
- if(cat==='shield'){sShield();anim('zapit');return}
+  if(v==='sword'||v==='katana'||v==='knife'){play(v==='sword'?'sword':(v==='katana'?'katana':'knife'),sShing);anim('swing');return}
+  if(v==='whip'){play('whip',function(){sSwoosh(.16,900,5000,.5);setTimeout(function(){nburst(ac().currentTime,.06,4500,.7,2000);shake()},140)});anim('swing');return}
+  if(v==='axe'||v==='hammer'||v==='bat'){play(v,function(){sSwoosh(.3,500,2600,.35);setTimeout(function(){sThud();if(v!=='bat')sClank();anim('thud')},260)});anim('swing');return}
+  play('spear',function(){sSwoosh(.35,600,3000,.3)});anim('swing');return}
+ if(cat==='shield'){play('shield',sShield);anim('zapit');return}
  if(cat==='light'){toggleGlow(!flashOn);return}
  if(cat==='person'){sVoice(cur.voice);var arm=$('construct').querySelector('.arm');if(arm){arm.classList.remove('armwave');void arm.getBoundingClientRect();arm.classList.add('armwave')}return}
- if(cat==='animal'){if(v==='dog')sBark();else if(v==='bird')sChirp();else sRoar();anim('zapit');return}
- if(cat==='vehicle'){sEngine(v);anim('zapit');return}
- if(cat==='music'){if(v==='guitar')sStrum();else if(v==='drum')sDrum();else sChord();anim('zapit');return}
- if(cat==='sparkle'){sSparkle();anim('zapit');return}
- sZap();anim('zapit')}
+ if(cat==='animal'){if(v==='dog')play('dog',sBark);else if(v==='bird')play('bird',sChirp);else play('roar',sRoar);anim('zapit');return}
+ if(cat==='vehicle'){play(v==='jet'?'jet':'car',function(){sEngine(v)});anim('zapit');return}
+ if(cat==='music'){if(v==='guitar')play('guitar',sStrum);else if(v==='drum')play('drum',sDrum);else play('piano',sChord);anim('zapit');return}
+ if(cat==='sparkle'){play('sparkle',sSparkle);anim('zapit');return}
+ play('zap',sZap);anim('zapit')}
 $('construct').addEventListener('click',act);
 var forgeBtn=$('forge'),qEl=$('q');
 async function forge(){
  var raw=qEl.value.trim();if(!raw||busy)return;
- busy=true;forgeBtn.disabled=true;qEl.blur();
- $('ring').classList.add('charged');status('the ring charges…');sCharge();pouring=true;
+ if(charging){status('the ring is recharging…');return}if(!canSpend(12))return;busy=true;forgeBtn.disabled=true;qEl.blur();
+ $('ring').classList.add('charged');status('the ring charges…');play('charge_hum',sCharge);pouring=true;spend(12);
  var t0=Date.now(),spec=null;
  if(hasKey()){spec=await aiParse(raw)}
  if(!spec)spec=lexParse(raw);
  var wait=1250-(Date.now()-t0);if(wait>0)await new Promise(function(r){setTimeout(r,wait)});
- await dissolve();setConstruct(spec);sMaterialize();
+ await dissolve();setConstruct(spec);play('materialize',sMaterialize);
  var t=targetPos();burstAt(t.x,t.y,70);
  setTimeout(function(){pouring=false},260);
  $('ring').classList.remove('charged');status('construct ready — tap it');busy=false;forgeBtn.disabled=false;
@@ -350,8 +394,37 @@ $('gsave').addEventListener('click',function(){var k=$('gk').value.trim();if(!k)
 $('gclear').addEventListener('click',function(){localStorage.removeItem('gl_key');$('gk').value='';$('gmsg').textContent='key forgotten'}) ;
 $('gtest').addEventListener('click',async function(){var k=$('gk').value.trim()||localStorage.getItem('gl_key');if(!k){$('gmsg').textContent='no key to test';return}$('gmsg').textContent='testing…';
  try{var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(k));$('gmsg').textContent=r.ok?'key works — the ring can think':'the key was rejected ('+r.status+')'}catch(e){$('gmsg').textContent='could not reach Google'}}) ;
+
+/* ---------- real recorded-style sounds ---------- */
+var SFX={pistol:'sfx/pistol.mp3',revolver:'sfx/revolver.mp3',rifle:'sfx/rifle.mp3',shotgun:'sfx/shotgun.mp3',smg:'sfx/smg.mp3',sniper:'sfx/sniper.mp3',bazooka:'sfx/bazooka.mp3',laser:'sfx/laser.mp3',sword:'sfx/sword.mp3',katana:'sfx/katana.mp3',knife:'sfx/knife.mp3',axe:'sfx/axe.mp3',hammer:'sfx/hammer.mp3',spear:'sfx/spear.mp3',whip:'sfx/whip.mp3',bat:'sfx/bat.mp3',shield:'sfx/shield.mp3',flashlight:'sfx/flashlight.mp3',dog:'sfx/dog.mp3',bird:'sfx/bird.mp3',roar:'sfx/roar.mp3',car:'sfx/car.mp3',jet:'sfx/jet.mp3',guitar:'sfx/guitar.mp3',drum:'sfx/drum.mp3',piano:'sfx/piano.mp3',sparkle:'sfx/sparkle.mp3',zap:'sfx/zap.mp3',materialize:'sfx/materialize.mp3',charge_hum:'sfx/charge_hum.mp3',charge_full:'sfx/charge_full.mp3'};
+var BUF={};
+function preload(){Object.keys(SFX).forEach(function(k){fetch(SFX[k]).then(function(r){return r.arrayBuffer()}).then(function(b){return ac().decodeAudioData(b)}).then(function(d){BUF[k]=d}).catch(function(){})})}
+function play(name,fallback,vol,rate){
+ var a=ac(),buf=BUF[name];
+ if(buf){try{var s=a.createBufferSource();s.buffer=buf;if(rate)s.playbackRate.value=rate;var g=a.createGain();g.gain.value=(vol==null)?1:vol;s.connect(g);g.connect(a.destination);s.start()}catch(e){}}
+ else if(fallback){try{fallback()}catch(e){}}
+}
+/* ---------- ring charge ---------- */
+var charge=parseFloat(localStorage.getItem('ring_charge'));if(isNaN(charge))charge=100;charge=Math.max(0,Math.min(100,charge));
+var charging=false,drainT=null,pulling=false;
+function setCharge(c,silent){charge=Math.max(0,Math.min(100,c));try{localStorage.setItem('ring_charge',charge)}catch(e){}
+ $('chargeFill').style.width=charge+'%';$('chargePct').textContent=Math.round(charge)+'%';
+ $('recharge').disabled=charging||charge>=100;
+ $('ring').classList.toggle('low',charge<20);
+ if(charge<=0&&!silent){if(flashOn)toggleGlow(false);status('the ring went dark — press recharge')}}
+function canSpend(cost){if(charging){status('the ring is recharging…');return false}
+ if(charge<cost){status('the ring is too dim — press recharge');var rb=$('recharge');rb.classList.remove('need');void rb.offsetWidth;rb.classList.add('need');return false}return true}
+function spend(cost){setCharge(charge-cost)}
+function recharge(){if(charging||charge>=100)return;charging=true;pulling=true;forgeBtn.disabled=true;$('recharge').disabled=true;$('ring').classList.add('charged');status('recharging… '+Math.round(charge)+'%');
+ var step=0;
+ var iv=setInterval(function(){step++;setCharge(charge+2,true);status('recharging… '+Math.round(charge)+'%');
+  var t=ac().currentTime,o=ac().createOscillator(),g=ac().createGain();o.type='square';o.frequency.value=440+charge*16;g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(g);g.connect(ac().destination);o.start(t);o.stop(t+.08);
+  if(step%5===0)play('charge_hum',sCharge,.45,.85+charge/260);
+  if(charge>=100){clearInterval(iv);charging=false;pulling=false;forgeBtn.disabled=false;$('recharge').disabled=true;$('ring').classList.remove('charged');play('charge_full',sSparkle);status('ring at full power')}},300)}
+$('recharge').addEventListener('click',recharge);
+setCharge(charge,true);
 /* ---------- title ---------- */
-$('enter').addEventListener('click',function(){try{ac()}catch(e){}$('title').classList.add('hide');qEl.focus();status('type something and forge it')});
+$('enter').addEventListener('click',function(){try{ac()}catch(e){}preload();$('title').classList.add('hide');qEl.focus();status('type something and forge it')});
 </script>
 </body>
 </html>
